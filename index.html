@@ -6,8 +6,17 @@
 <title>Ozzie | Aerospace Engineering Portfolio</title>
 <meta name="description" content="Aerospace engineering student at Swansea University. Projects, experience and contact details.">
 <link rel="stylesheet" href="style.css">
+<script src="script.js"></script>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="goo" x="-20%" y="-100%" width="140%" height="300%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="3" result="blur"/>
+      <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -9"/>
+    </filter>
+  </defs>
+</svg>
 
 <nav>
   <a href="index.html" aria-current="page">Home</a>
@@ -58,64 +67,5 @@
 
   <footer>&copy; 2026 Ozzie</footer>
 </main>
-<script>
-  // Carousel: dots, arrows and autoplay (5 seconds per slide)
-  const carousel = document.querySelector(".carousel");
-  const slides = document.getElementById("slides");
-  const items = [...slides.children];
-  const dotsBox = document.getElementById("dots");
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const DELAY = 5000;
-  let index = 0, timer = null, userPaused = reduced;
-
-  const step = () => items.length > 1 ? items[1].offsetLeft - items[0].offsetLeft : 0;
-  const dots = items.map((_, i) => {
-    const b = document.createElement("button");
-    b.className = "dot";
-    b.type = "button";
-    b.setAttribute("aria-label", "Go to project " + (i + 1));
-    b.onclick = () => { go(i); restart(); };
-    dotsBox.appendChild(b);
-    return b;
-  });
-  const pauseBtn = document.createElement("button");
-  pauseBtn.className = "pause";
-  pauseBtn.type = "button";
-  dotsBox.appendChild(pauseBtn);
-
-  function paint() {
-    dots.forEach((d, i) => d.setAttribute("aria-current", i === index));
-    pauseBtn.textContent = userPaused ? "\u25B6" : "\u275A\u275A";
-    pauseBtn.setAttribute("aria-label", userPaused ? "Play slideshow" : "Pause slideshow");
-  }
-  function go(i) {
-    index = (i + items.length) % items.length;
-    slides.scrollTo({ left: index * step(), behavior: reduced ? "auto" : "smooth" });
-    paint();
-  }
-  const stop = () => { clearInterval(timer); timer = null; };
-  const start = () => { stop(); if (!userPaused) timer = setInterval(() => go(index + 1), DELAY); };
-  const restart = start;
-
-  slides.addEventListener("scroll", () => {
-    const i = Math.round(slides.scrollLeft / (step() || 1));
-    if (i !== index) { index = i; paint(); }
-  }, { passive: true });
-  document.getElementById("next").onclick = () => { go(index + 1); restart(); };
-  document.getElementById("prev").onclick = () => { go(index - 1); restart(); };
-  pauseBtn.onclick = () => { userPaused = !userPaused; paint(); userPaused ? stop() : start(); };
-
-  // Pause while hovering, focused or touching, and when the tab is hidden
-  carousel.addEventListener("mouseenter", stop);
-  carousel.addEventListener("mouseleave", start);
-  carousel.addEventListener("focusin", stop);
-  carousel.addEventListener("focusout", start);
-  carousel.addEventListener("touchstart", stop, { passive: true });
-  carousel.addEventListener("touchend", start, { passive: true });
-  document.addEventListener("visibilitychange", () => document.hidden ? stop() : start());
-
-  paint();
-  start();
-</script>
 </body>
 </html>
