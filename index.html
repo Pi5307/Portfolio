@@ -25,27 +25,28 @@
   <!-- PROJECT CAROUSEL: copy a <div class="slide"> block to add a slide -->
   <section class="carousel" aria-label="Project overview">
     <h2>Featured projects</h2>
-    <div class="slides" id="slides" tabindex="0">
-      <div class="slide">
-        <h3>SwanSEDS: Liquid Rocketry</h3>
-        <p>Short overview: what the project is and your role in it.</p>
-        <a href="projects.html">Read more</a>
-      </div>
-      <div class="slide">
-        <h3>Fuselage floor beam analysis</h3>
-        <p>Short overview: stress analysis and redesign of an aluminium beam.</p>
-        <a href="projects.html">Read more</a>
-      </div>
-      <div class="slide">
-        <h3>Your next project</h3>
-        <p>Short overview of another project.</p>
-        <a href="projects.html">Read more</a>
-      </div>
-    </div>
-    <div class="carousel-controls">
+    <div class="carousel-frame">
       <button class="arrow" id="prev" aria-label="Previous project">&larr;</button>
+      <div class="slides" id="slides" tabindex="0">
+        <div class="slide">
+          <h3>SwanSEDS: Liquid Rocketry</h3>
+          <p>Short overview: what the project is and your role in it.</p>
+          <a href="projects.html">Read more</a>
+        </div>
+        <div class="slide">
+          <h3>Fuselage floor beam analysis</h3>
+          <p>Short overview: stress analysis and redesign of an aluminium beam.</p>
+          <a href="projects.html">Read more</a>
+        </div>
+        <div class="slide">
+          <h3>Your next project</h3>
+          <p>Short overview of another project.</p>
+          <a href="projects.html">Read more</a>
+        </div>
+      </div>
       <button class="arrow" id="next" aria-label="Next project">&rarr;</button>
     </div>
+    <div class="dots" id="dots"></div>
   </section>
 
   <h2>Skills</h2>
@@ -58,10 +59,63 @@
   <footer>&copy; 2026 Ozzie</footer>
 </main>
 <script>
+  // Carousel: dots, arrows and autoplay (5 seconds per slide)
+  const carousel = document.querySelector(".carousel");
   const slides = document.getElementById("slides");
-  const step = () => slides.clientWidth + 16;
-  document.getElementById("next").onclick = () => slides.scrollBy({ left: step() });
-  document.getElementById("prev").onclick = () => slides.scrollBy({ left: -step() });
+  const items = [...slides.children];
+  const dotsBox = document.getElementById("dots");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const DELAY = 5000;
+  let index = 0, timer = null, userPaused = reduced;
+
+  const step = () => items.length > 1 ? items[1].offsetLeft - items[0].offsetLeft : 0;
+  const dots = items.map((_, i) => {
+    const b = document.createElement("button");
+    b.className = "dot";
+    b.type = "button";
+    b.setAttribute("aria-label", "Go to project " + (i + 1));
+    b.onclick = () => { go(i); restart(); };
+    dotsBox.appendChild(b);
+    return b;
+  });
+  const pauseBtn = document.createElement("button");
+  pauseBtn.className = "pause";
+  pauseBtn.type = "button";
+  dotsBox.appendChild(pauseBtn);
+
+  function paint() {
+    dots.forEach((d, i) => d.setAttribute("aria-current", i === index));
+    pauseBtn.textContent = userPaused ? "\u25B6" : "\u275A\u275A";
+    pauseBtn.setAttribute("aria-label", userPaused ? "Play slideshow" : "Pause slideshow");
+  }
+  function go(i) {
+    index = (i + items.length) % items.length;
+    slides.scrollTo({ left: index * step(), behavior: reduced ? "auto" : "smooth" });
+    paint();
+  }
+  const stop = () => { clearInterval(timer); timer = null; };
+  const start = () => { stop(); if (!userPaused) timer = setInterval(() => go(index + 1), DELAY); };
+  const restart = start;
+
+  slides.addEventListener("scroll", () => {
+    const i = Math.round(slides.scrollLeft / (step() || 1));
+    if (i !== index) { index = i; paint(); }
+  }, { passive: true });
+  document.getElementById("next").onclick = () => { go(index + 1); restart(); };
+  document.getElementById("prev").onclick = () => { go(index - 1); restart(); };
+  pauseBtn.onclick = () => { userPaused = !userPaused; paint(); userPaused ? stop() : start(); };
+
+  // Pause while hovering, focused or touching, and when the tab is hidden
+  carousel.addEventListener("mouseenter", stop);
+  carousel.addEventListener("mouseleave", start);
+  carousel.addEventListener("focusin", stop);
+  carousel.addEventListener("focusout", start);
+  carousel.addEventListener("touchstart", stop, { passive: true });
+  carousel.addEventListener("touchend", start, { passive: true });
+  document.addEventListener("visibilitychange", () => document.hidden ? stop() : start());
+
+  paint();
+  start();
 </script>
 </body>
 </html>
